@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCCJ | 日本華僑基督教團 - Official Comprehensive Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts: Noto Serif JP/SC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FDFCF8',
+                        navy: '#1A2E44',
+                        gold: '#C5A059',
+                        goldHover: '#B59049',
+                    },
+                    fontFamily: {
+                        serif: ['Noto Serif TC', 'Noto Serif JP', 'serif'],
+                        display: ['Cinzel', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        body { background-color: #FDFCF8; color: #1A2E44; font-family: 'Noto Serif TC', 'Noto Serif JP', serif; }
+        .mega-menu { transition: all 0.3s ease-in-out; }
+        .gold-border { border-color: #C5A059; }
+        .fade-in { animation: fadeIn 1s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .text-shadow { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .nav-link { position: relative; padding-bottom: 2px; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 1.5px; bottom: 0; left: 0; background-color: #C5A059; transition: width 0.3s ease; }
+        .nav-link:hover::after { width: 100%; }
+        .lang-btn { padding: 4px 10px; border-radius: 4px; border: 1px solid transparent; transition: all 0.3s ease; cursor: pointer; }
+        .lang-btn.active { background-color: #C5A059; color: #1A2E44; font-weight: bold; }
+        .lang-btn:hover:not(.active) { border-color: #C5A059; color: #C5A059; }
+    </style>
+</head>
+<body x-data="occjApp()" class="antialiased">
+
+    <!-- Header / Navigation Bar (Redesigned for Prominence) -->
+    <header class="sticky top-0 z-50 bg-ivory/95 backdrop-blur-md border-b gold-border/20 shadow-sm">
+        <!-- Integrated Top Utility Bar -->
+        <div class="bg-navy text-ivory/80 py-1.5 px-6 lg:px-12 flex justify-between items-center text-[10px] tracking-[0.2em] font-display border-b border-ivory/5">
+            <div class="flex gap-6 items-center">
+                <span>OCCJ 日本華僑基督教團 | 生命堂 (Life Church)</span>
+                <span class="hidden md:inline text-gold/60 font-serif tracking-normal normal-case">EST. 2002</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <!-- Language Switcher (More prominent pill style) -->
+                <div class="flex bg-ivory/10 p-1 rounded-md gap-2 text-[9px] font-bold px-2">
+                    <button @click="lang = 'TC'" :class="lang === 'TC' ? 'active' : ''" class="lang-btn">繁</button>
+                    <button @click="lang = 'JP'" :class="lang === 'JP' ? 'active' : ''" class="lang-btn">日</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Nav -->
+        <nav class="px-6 lg:px-12 py-3.5 flex justify-between items-center">
+            <!-- Left: Logo -->
+            <div class="flex items-center gap-4 cursor-pointer" @click="window.scrollTo(0,0)">
+                <div class="w-11 h-11 bg-navy flex items-center justify-center text-ivory font-display font-bold text-2xl rounded-sm shadow-md transition hover:scale-105">L</div>
+                <div class="hidden sm:block">
+                    <h1 class="font-display font-bold text-xl tracking-[0.15em] leading-none text-navy">生命堂 | OCCJ</h1>
+                    <p class="text-[9px] tracking-widest text-gold uppercase mt-1" x-text="t('site_title')">日本華僑基督教團</p>
+                </div>
+            </div>
+
+            <!-- Center: Desktop Menu -->
+            <div class="hidden lg:flex gap-10 text-[13px] font-bold tracking-widest items-center text-navy/90">
+                <div class="relative group h-full py-2" @mouseenter="menu = 'identity'" @mouseleave="menu = null">
+                    <a href="#identity" class="nav-link flex items-center gap-1 hover:text-gold transition uppercase">
+                        <span x-text="t('nav.identity')">認識教團</span>
+                        <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                </div>
+                <div class="relative group h-full py-2" @mouseenter="menu = 'network'" @mouseleave="menu = null">
+                    <a href="#network" class="nav-link flex items-center gap-1 hover:text-gold transition uppercase">
+                        <span x-text="t('nav.network')">教會網絡</span>
+                        <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                </div>
+                <div class="relative group h-full py-2" @mouseenter="menu = 'growth'" @mouseleave="menu = null">
+                    <a href="#growth" class="nav-link flex items-center gap-1 hover:text-gold transition uppercase">
+                        <span x-text="t('nav.growth')">培育成長</span>
+                        <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                </div>
+                <div class="relative group h-full py-2" @mouseenter="menu = 'media'" @mouseleave="menu = null">
+                    <a href="#media" class="nav-link flex items-center gap-1 hover:text-gold transition uppercase">
+                        <span x-text="t('nav.media')">生命資訊</span>
+                        <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Action Buttons -->
+            <div class="flex items-center gap-3 sm:gap-6">
+                <div class="flex gap-2 sm:gap-6 items-center">
+                    <a href="#new-friend" class="text-[11px] font-bold tracking-widest text-navy/60 hover:text-gold transition hidden sm:block uppercase underline-offset-8 decoration-gold/20 hover:decoration-gold" x-text="t('nav.new_friend')">新朋友</a>
+                    <a href="#giving" class="bg-gold hover:bg-goldHover text-navy px-6 py-2.5 rounded-sm text-[11px] font-bold tracking-[0.2em] transition shadow-md hover:shadow-lg flex items-center gap-2 uppercase">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span x-text="t('nav.giving')">奉獻感動</span>
+                    </a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button class="lg:hidden p-2 text-navy" @click="mobileMenu = !mobileMenu">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mega Menus -->
+    <div x-show="menu" 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         @mouseenter="menu = menu" @mouseleave="menu = null"
+         class="fixed left-0 w-full bg-ivory border-b gold-border/50 z-40 shadow-xl hidden lg:block"
+         x-cloak>
+        <div class="container mx-auto py-12 px-12 grid grid-cols-4 gap-12">
+            <!-- Identity -->
+            <template x-if="menu === 'identity'">
+                <div class="col-span-4 grid grid-cols-4 gap-8">
+                    <div class="space-y-4">
+                        <h4 class="font-display font-bold text-gold tracking-widest border-b gold-border/30 pb-2" x-text="t('nav.identity')">認識教團</h4>
+                        <ul class="space-y-3 text-sm">
+                            <li><a href="#history" class="hover:text-gold block" x-text="t('menu.history')">宣教足跡 (Visual Timeline)</a></li>
+                            <li><a href="#faith" class="hover:text-gold block" x-text="t('menu.faith')">信仰告白 (Statement of Faith)</a></li>
+                            <li><a href="#leadership" class="hover:text-gold block" x-text="t('menu.leadership')">牧長團隊 (Leadership)</a></li>
+                            <li><a href="#hq-contact" class="hover:text-gold block" x-text="t('menu.hq_contact')">聯絡總會 (HQ Contact)</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-span-3">
+                        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1200" class="w-full h-48 object-cover rounded-sm opacity-90 shadow-inner" alt="Library">
+                    </div>
+                </div>
+            </template>
+
+            <!-- Network -->
+            <template x-if="menu === 'network'">
+                <div class="col-span-4 grid grid-cols-4 gap-8">
+                    <div class="space-y-4">
+                        <h4 class="font-display font-bold text-gold tracking-widest border-b gold-border/30 pb-2" x-text="t('nav.network')">教會網絡</h4>
+                        <ul class="space-y-3 text-sm">
+                            <li><a href="#map" class="hover:text-gold block font-bold" x-text="t('menu.map')">互動地圖入口 (Map)</a></li>
+                            <template x-for="loc in locations.slice(0, 6)">
+                                <li><a :href="'#loc-'+loc.id" class="hover:text-gold block" x-text="loc.name[lang]"></a></li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="space-y-4 pt-8">
+                        <ul class="space-y-3 text-sm">
+                            <template x-for="loc in locations.slice(6)">
+                                <li><a :href="'#loc-'+loc.id" class="hover:text-gold block" x-text="loc.name[lang]"></a></li>
+                            </template>
+                        </ul>
+                    </div>
+                    <div class="col-span-2">
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=1200" class="w-full h-48 object-cover rounded-sm opacity-90 shadow-inner" alt="Fellowship">
+                    </div>
+                </div>
+            </template>
+
+            <!-- Growth -->
+            <template x-if="menu === 'growth'">
+                <div class="col-span-4 grid grid-cols-4 gap-8">
+                    <div class="space-y-4">
+                        <h4 class="font-display font-bold text-gold tracking-widest border-b gold-border/30 pb-2" x-text="t('nav.growth')">深耕成長</h4>
+                        <ul class="space-y-3 text-sm">
+                            <li><a href="#seminary" class="hover:text-gold block" x-text="t('menu.seminary')">華人神學院 (Seminary)</a></li>
+                            <li><a href="#sunday-school" class="hover:text-gold block" x-text="t('menu.sunday_school')">主日學 (Sunday School)</a></li>
+                            <li><a href="#spiritual-tools" class="hover:text-gold block" x-text="t('menu.tools')">屬靈工具箱 (Toolbox)</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-span-3">
+                        <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&q=80&w=1200" class="w-full h-48 object-cover rounded-sm opacity-90 shadow-inner" alt="Bible">
+                    </div>
+                </div>
+            </template>
+
+            <!-- Media -->
+            <template x-if="menu === 'media'">
+                <div class="col-span-4 grid grid-cols-4 gap-8">
+                    <div class="space-y-4">
+                        <h4 class="font-display font-bold text-gold tracking-widest border-b gold-border/30 pb-2" x-text="t('nav.media')">生命資訊</h4>
+                        <ul class="space-y-3 text-sm">
+                            <li><a href="#magazine" class="hover:text-gold block" x-text="t('menu.magazine')">生命之道 (Magazine)</a></li>
+                            <li><a href="#sermon" class="hover:text-gold block" x-text="t('menu.sermon')">講道影音 (Sermons)</a></li>
+                            <li><a href="#testimony" class="hover:text-gold block" x-text="t('menu.testimony')">見證分享 (Testimony)</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-span-3">
+                        <img src="https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&q=80&w=1200" class="w-full h-48 object-cover rounded-sm opacity-90 shadow-inner" alt="Light">
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div x-show="mobileMenu" class="fixed inset-0 bg-navy z-[60] text-ivory p-8 lg:hidden" x-cloak>
+        <div class="flex justify-between items-center mb-12">
+            <span class="font-display text-2xl tracking-widest font-bold">OCCJ</span>
+            <button @click="mobileMenu = false">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <ul class="space-y-6 text-xl font-bold tracking-widest uppercase">
+            <li><a href="#history" @click="mobileMenu = false" x-text="t('nav.identity')">認識教團</a></li>
+            <li><a href="#map" @click="mobileMenu = false" x-text="t('nav.network')">教會網絡</a></li>
+            <li><a href="#seminary" @click="mobileMenu = false" x-text="t('nav.growth')">深耕成長</a></li>
+            <li><a href="#magazine" @click="mobileMenu = false" x-text="t('nav.media')">生命資訊</a></li>
+        </ul>
+        <div class="mt-20 flex gap-4">
+             <button @click="lang = 'TC'; mobileMenu = false" :class="lang === 'TC' ? 'text-gold' : ''">TC</button>
+             <button @click="lang = 'JP'; mobileMenu = false" :class="lang === 'JP' ? 'text-gold' : ''">JP</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-[90vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://sc02.alicdn.com/kf/A979363b7af8b4936bc75fc32e53dea9di.png" class="w-full h-full object-cover scale-110 blur-[1px]" alt="White Modern Church under Blue Sky and Clouds">
+            <div class="absolute inset-0 bg-navy/20"></div>
+        </div>
+        <div class="relative text-center text-ivory px-6 max-w-4xl fade-in">
+            <h2 class="font-display text-gold tracking-[0.3em] mb-4 text-lg lg:text-xl font-bold" x-text="t('hero.welcome')">WELCOME TO OCCJ</h2>
+            <h1 class="text-4xl lg:text-7xl font-bold mb-8 tracking-tighter text-shadow" x-text="t('hero.title')">生命堂 | OCCJ</h1>
+            <p class="text-lg lg:text-2xl font-light mb-12 leading-relaxed max-w-2xl mx-auto opacity-90" x-text="t('hero.subtitle')">立足日本，紮根真理。自 2002 年起，為旅日華人打造屬靈的生命之家。</p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="#map" class="bg-gold hover:bg-gold/90 text-navy px-10 py-4 font-bold tracking-widest transition-all shadow-lg text-sm" x-text="t('hero.btn_find')">尋找聚會點</a>
+                <a href="#history" class="border border-ivory/50 hover:bg-ivory/10 px-10 py-4 font-bold tracking-widest transition-all text-sm" x-text="t('hero.btn_about')">深入了解</a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-ivory/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7-7-7m14-8l-7 7-7-7"></path></svg>
+        </div>
+    </header>
+
+    <!-- Institutional Values -->
+    <section class="py-24 bg-ivory">
+        <div class="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-16">
+            <div class="space-y-6">
+                <div class="w-12 h-[1px] bg-gold"></div>
+                <h3 class="text-2xl font-bold font-display" x-text="t('values.v1_title')">使命 (Mission)</h3>
+                <p class="text-navy/70 leading-relaxed" x-text="t('values.v1_desc')">傳揚耶穌基督的福音，幫助人們找到回歸上帝之路。</p>
+            </div>
+            <div class="space-y-6">
+                <div class="w-12 h-[1px] bg-gold"></div>
+                <h3 class="text-2xl font-bold font-display" x-text="t('values.v2_title')">精神 (Spirit)</h3>
+                <p class="text-navy/70 leading-relaxed" x-text="t('values.v2_desc')">秉持聖經真理，聯結在日華語信徒，見證生命的豐盛與榮美。</p>
+            </div>
+            <div class="space-y-6">
+                <div class="w-12 h-[1px] bg-gold"></div>
+                <h3 class="text-2xl font-bold font-display" x-text="t('values.v3_title')">核心 (Core)</h3>
+                <p class="text-navy/70 leading-relaxed" x-text="t('values.v3_desc')">始終秉持聖經真理，致力於傳揚福音，牧養會眾，培植信徒。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- History Timeline (Visual) -->
+    <section id="history" class="py-32 bg-white border-y gold-border/10">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="text-center mb-20">
+                <h2 class="text-3xl lg:text-5xl font-display font-bold mb-6 tracking-widest" x-text="t('history.title')">宣教足跡</h2>
+                <p class="text-gold font-bold tracking-[0.2em] uppercase text-sm" x-text="t('history.subtitle')">Journey of Faith</p>
+            </div>
+            <div class="relative">
+                <div class="absolute left-1/2 -translate-x-1/2 w-[1px] h-full bg-gold/30"></div>
+                
+                <!-- 2002 -->
+                <div class="relative grid grid-cols-1 lg:grid-cols-2 gap-12 mb-24">
+                    <div class="lg:text-right">
+                        <span class="font-display text-4xl font-bold text-gold">2002</span>
+                        <h4 class="text-xl font-bold mt-2" x-text="t('history.2002_title')">教團總會創立</h4>
+                        <p class="text-navy/60 mt-4 leading-relaxed" x-text="t('history.2002_desc')">在大阪成立「日本華僑基督教團」，確立「向全日本華僑宣教」的宏大異象。</p>
+                    </div>
+                    <div class="hidden lg:block"></div>
+                </div>
+
+                <!-- 2009 -->
+                <div class="relative grid grid-cols-1 lg:grid-cols-2 gap-12 mb-24">
+                    <div class="hidden lg:block"></div>
+                    <div>
+                        <span class="font-display text-4xl font-bold text-gold">2009</span>
+                        <h4 class="text-xl font-bold mt-2" x-text="t('history.2009_title')">神學院日本分校成立</h4>
+                        <p class="text-navy/60 mt-4 leading-relaxed" x-text="t('history.2009_desc')">禾場佳音大學 (HBU) 日本分校於大阪總部設立，正式開啟全方位的教牧栽培事工。</p>
+                    </div>
+                </div>
+
+                <!-- Present -->
+                <div class="relative grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="lg:text-right">
+                        <span class="font-display text-4xl font-bold text-gold">2026</span>
+                        <h4 class="text-xl font-bold mt-2" x-text="t('history.now_title')">今日規模</h4>
+                        <p class="text-navy/60 mt-4 leading-relaxed" x-text="t('history.now_desc')">橫跨東京、名古屋、廣島、熊本等地的 11 個分堂網絡，服事數千名旅日信徒。</p>
+                    </div>
+                    <div class="hidden lg:block"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Faith & Leadership Section -->
+    <section id="faith" class="py-32 bg-ivory">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <div class="space-y-10">
+                    <div>
+                        <h2 class="text-3xl font-display font-bold border-b gold-border/30 pb-4 mb-8" x-text="t('menu.faith')">信仰告白</h2>
+                        <ul class="space-y-6 text-navy/80 leading-relaxed">
+                            <li class="flex gap-4">
+                                <span class="text-gold font-bold">01.</span>
+                                <p x-text="t('faith.p1')">我們相信聖經是神所默示的，是絕對無誤的真理，是信仰與生活的最高準則。</p>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-gold font-bold">02.</span>
+                                <p x-text="t('faith.p2')">我們相信聖父、聖子、聖靈三位一體的真神。</p>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-gold font-bold">03.</span>
+                                <p x-text="t('faith.p3')">我們相信耶穌基督是神的獨生子，為世人的罪釘死在十字架上，並在第三日復活。</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="leadership" class="space-y-10">
+                    <h2 class="text-3xl font-display font-bold border-b gold-border/30 pb-4 mb-8" x-text="t('menu.leadership')">牧長團隊</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        <div class="group">
+                            <div class="aspect-[3/4] bg-navy/5 mb-4 overflow-hidden relative">
+                                <div class="absolute inset-0 bg-navy/20 group-hover:bg-transparent transition-colors"></div>
+                                <div class="absolute bottom-4 left-4 text-white">
+                                    <p class="font-bold text-lg">石井 豐 牧師</p>
+                                    <p class="text-xs tracking-widest uppercase opacity-80" x-text="t('leader.overseer')">General Overseer</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-navy/60 italic" x-text="t('leader.ishii_bio')">日本華僑基督教團總監督，帶領教團宣教異象二十餘載。</p>
+                        </div>
+                        <div class="group">
+                            <div class="aspect-[3/4] bg-navy/5 mb-4 overflow-hidden relative">
+                                <div class="absolute inset-0 bg-navy/20 group-hover:bg-transparent transition-colors"></div>
+                                <div class="absolute bottom-4 left-4 text-white">
+                                    <p class="font-bold text-lg">石井 由佳利 博士</p>
+                                    <p class="text-xs tracking-widest uppercase opacity-80" x-text="t('leader.dean')">Seminary Dean</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-navy/60 italic" x-text="t('leader.yukari_bio')">禾場佳音大學日本分校院長，致力於神學教育與門徒訓練。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Network / Interactive Map -->
+    <section id="map" class="py-32 bg-navy text-ivory">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-20 items-center">
+                <div class="lg:w-1/2">
+                    <h2 class="text-3xl lg:text-5xl font-display font-bold mb-8" x-text="t('network.title')">教會網絡</h2>
+                    <p class="text-ivory/60 mb-12 text-lg leading-relaxed" x-text="t('network.desc')">從九州到東北，我們在全日本設有 11 個福音聚會點。點擊下方分堂獲取詳細資訊。</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <template x-for="loc in locations">
+                            <button @click="selectedLoc = loc" 
+                                    :class="selectedLoc.id === loc.id ? 'bg-gold text-navy' : 'border border-ivory/20 hover:border-gold'"
+                                    class="p-4 text-left transition-all duration-300 group">
+                                <h4 class="font-bold text-sm lg:text-base" x-text="loc.name[lang]"></h4>
+                                <p class="text-[10px] opacity-60 mt-1 uppercase tracking-widest" x-text="loc.area[lang]"></p>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 w-full">
+                    <div class="bg-ivory text-navy p-8 lg:p-12 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 font-display text-8xl font-bold">OCCJ</div>
+                        <template x-if="selectedLoc">
+                            <div class="relative z-10 fade-in" :key="selectedLoc.id">
+                                <span class="inline-block px-3 py-1 bg-navy text-ivory text-[10px] tracking-widest mb-6 font-display" x-text="selectedLoc.area[lang]">AREA</span>
+                                <h3 class="text-3xl font-bold mb-6" x-text="selectedLoc.name[lang]">Church Name</h3>
+                                <div class="space-y-6 text-sm lg:text-base border-t gold-border/20 pt-6">
+                                    <div class="flex gap-4">
+                                        <span class="font-bold text-gold whitespace-nowrap" x-text="t('loc.label_addr')">地址</span>
+                                        <p x-text="selectedLoc.addr"></p>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <span class="font-bold text-gold whitespace-nowrap" x-text="t('loc.label_staff')">牧長同工</span>
+                                        <p x-text="selectedLoc.staff[lang]"></p>
+                                    </div>
+                                    <a :href="'mailto:info@occj.net?subject=Inquiry for ' + selectedLoc.name['TC']" class="inline-block mt-8 bg-navy text-ivory px-8 py-3 font-bold hover:bg-gold hover:text-navy transition-colors" x-text="t('loc.btn_contact')">聯繫此分堂</a>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seminary Section -->
+    <section id="seminary" class="py-32 bg-ivory">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                <div class="order-2 lg:order-1 relative">
+                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=1200" class="w-full grayscale hover:grayscale-0 transition-all duration-1000" alt="Seminary Hall">
+                    <div class="absolute -bottom-10 -right-10 bg-gold p-8 text-navy hidden lg:block">
+                        <p class="font-display font-bold text-4xl">HBUJP</p>
+                        <p class="text-xs tracking-tighter" x-text="t('sem.sub')">Harvest Bible University Japan</p>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2 space-y-8">
+                    <h2 class="text-3xl lg:text-5xl font-display font-bold" x-text="t('sem.title')">神學教育：禾場佳音大學</h2>
+                    <p class="text-navy/70 text-lg leading-relaxed" x-text="t('sem.desc')">致力於在日本本土環境下培養具備「真理知識、牧養熱誠、國度視野」的領袖。我們提供的課程涵蓋神學士、碩士及專業事工證書。</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 py-4">
+                        <div class="border-l-2 gold-border pl-4">
+                            <h4 class="font-bold" x-text="t('sem.f1_title')">學位課程</h4>
+                            <p class="text-sm opacity-60 mt-2" x-text="t('sem.f1_desc')">全面神學裝備課程</p>
+                        </div>
+                        <div class="border-l-2 gold-border pl-4">
+                            <h4 class="font-bold" x-text="t('sem.f2_title')">延伸事工</h4>
+                            <p class="text-sm opacity-60 mt-2" x-text="t('sem.f2_desc')">信徒領袖深度栽培</p>
+                        </div>
+                    </div>
+                    <button class="text-navy font-bold tracking-widest border-b-2 border-navy hover:border-gold pb-1 transition-all" x-text="t('sem.btn_more')">查看招生簡章</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Quick Links -->
+    <div class="fixed bottom-8 right-8 z-40 flex flex-col gap-4">
+        <a href="#giving" class="bg-gold text-navy w-16 h-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition group relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="absolute right-20 bg-navy text-ivory px-3 py-1 rounded-sm text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity" x-text="t('nav.giving')">奉獻感動</span>
+        </a>
+        <a href="#new-friend" class="bg-navy text-ivory w-16 h-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition group relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+            <span class="absolute right-20 bg-navy text-ivory px-3 py-1 rounded-sm text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity" x-text="t('nav.new_friend')">新朋友</span>
+        </a>
+    </div>
+
+    <!-- Giving Section -->
+    <section id="giving" class="py-32 bg-white">
+        <div class="container mx-auto px-6 max-w-4xl text-center">
+            <h2 class="text-3xl lg:text-5xl font-display font-bold mb-8" x-text="t('giving.title')">奉獻感動</h2>
+            <p class="text-navy/60 mb-16 leading-relaxed text-lg" x-text="t('giving.desc')">您的支持能幫助教團在日本各地的福音事工，包括教堂建設、神學教育及弱勢群體關懷。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 text-left">
+                <div class="bg-ivory p-10 border gold-border/20">
+                    <h4 class="font-bold text-gold uppercase tracking-widest mb-6" x-text="t('giving.bank_title')">銀行轉帳</h4>
+                    <div class="space-y-4 text-sm font-semibold opacity-80">
+                        <p x-text="t('giving.bank_name')">三菱UFJ銀行</p>
+                        <p x-text="t('giving.branch')">都島支店 (店番 153)</p>
+                        <p x-text="t('giving.account_type')">普通預金: 1234567</p>
+                        <p x-text="t('giving.account_name')">日本華僑基督教團</p>
+                    </div>
+                </div>
+                <div class="bg-navy text-ivory p-10">
+                    <h4 class="font-bold text-gold uppercase tracking-widest mb-6" x-text="t('giving.online_title')">線上奉獻</h4>
+                    <p class="text-sm mb-8 opacity-70" x-text="t('giving.online_desc')">支持信用卡 or PayPal。安全、快速、透明。</p>
+                    <button class="w-full bg-gold text-navy py-4 font-bold tracking-widest hover:bg-gold/90 transition" x-text="t('giving.btn_online')">前往奉獻頁面</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-navy text-ivory py-24 border-t-4 border-gold">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-16 mb-20">
+                <div class="col-span-1 lg:col-span-2 space-y-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-ivory text-navy flex items-center justify-center font-display font-bold text-2xl">L</div>
+                        <h2 class="text-2xl font-display font-bold tracking-widest">生命堂 | OCCJ</h2>
+                    </div>
+                    <p class="text-ivory/50 max-w-md leading-relaxed" x-text="t('footer.about')">日本華僑基督教團自 2002 年創立以來，致力於建立一個跨越宗派、以聖經為核心、連結全日華人的教會群體。</p>
+                    <div class="flex gap-6">
+                         <!-- Placeholder Socials -->
+                         <div class="w-8 h-8 rounded-full border border-ivory/20 flex items-center justify-center hover:border-gold transition cursor-pointer">f</div>
+                         <div class="w-8 h-8 rounded-full border border-ivory/20 flex items-center justify-center hover:border-gold transition cursor-pointer">y</div>
+                         <div class="w-8 h-8 rounded-full border border-ivory/20 flex items-center justify-center hover:border-gold transition cursor-pointer">i</div>
+                    </div>
+                </div>
+                <div class="space-y-6 text-sm">
+                    <h4 class="font-bold text-gold uppercase tracking-widest" x-text="t('footer.contact_title')">聯絡總會</h4>
+                    <ul class="space-y-4 text-ivory/70">
+                        <li class="flex gap-4">
+                            <span>📍</span>
+                            <span x-text="t('footer.hq_addr')">〒534-0021 大阪市都島區都島本通4-22-33</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span>📞</span>
+                            <span>+81 6-6921-1234</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span>✉️</span>
+                            <span>hq@occj.net</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="space-y-6 text-sm">
+                    <h4 class="font-bold text-gold uppercase tracking-widest" x-text="t('footer.quick_title')">快速導航</h4>
+                    <ul class="space-y-4 text-ivory/70">
+                        <li><a href="#history" class="hover:text-ivory transition" x-text="t('menu.history')">宣教足跡</a></li>
+                        <li><a href="#map" class="hover:text-ivory transition" x-text="nav.network">教會網絡</a></li>
+                        <li><a href="#seminary" class="hover:text-ivory transition" x-text="t('menu.seminary')">華人神學院</a></li>
+                        <li><a href="#giving" class="hover:text-ivory transition" x-text="t('nav.giving')">奉獻感動</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-ivory/10 flex flex-col md:flex-row justify-between items-center text-[10px] tracking-[0.2em] text-ivory/30 uppercase">
+                <p>© 2002-2026 JAPAN CHINESE CHRISTIAN GENERAL ASSEMBLY (OCCJ). ALL RIGHTS RESERVED.</p>
+                <p class="mt-4 md:mt-0 italic">Soli Deo Gloria</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function occjApp() {
+            return {
+                lang: 'TC',
+                menu: null,
+                mobileMenu: false,
+                selectedLoc: null,
+                locations: [
+                    { id: 0, name: {TC: '大阪基督教生命堂', JP: '大阪キリスト教生命堂'}, area: {TC: '大阪 (總部)', JP: '大阪 (本部)'}, addr: '〒534-0021 大阪市都島區都島本通4-22-33', staff: {TC: '石井豐牧師、莫牧師、陳傳道、祝傳道', JP: '石井豊牧師、莫牧師、陳伝道師、祝伝道師'} },
+                    { id: 1, name: {TC: '東京基督教生命堂', JP: '東京キリスト教生命堂'}, area: {TC: '關東', JP: '関東'}, addr: '〒113-0023 東京都文京區向丘1-20-6 (東大YMCA)', staff: {TC: '鄧傳道', JP: '鄧伝道師'} },
+                    { id: 2, name: {TC: '名古屋基督教生命堂', JP: '名古屋キリスト教生命堂'}, area: {TC: '中部', JP: '中部'}, addr: '〒457-0861 名古屋市南區明治2丁目25番5號', staff: {TC: '張傳道', JP: '張伝道師'} },
+                    { id: 3, name: {TC: '廣島基督教生命堂', JP: '広島キリスト教生命堂'}, area: {TC: '中國', JP: '中国'}, addr: '〒739-0147 廣島縣東廣島市八本松西1-11-1-2F', staff: {TC: '于傳道、鄧傳道、徐實習傳道', JP: '于伝道師、鄧伝道師、徐インターン'} },
+                    { id: 4, name: {TC: '福島基督教生命堂', JP: '福島キリスト教生命堂'}, area: {TC: '東北', JP: '東北'}, addr: '〒960-8157 福島縣福島市蓬萊町二丁目6番3-2', staff: {TC: '祝傳道、阿部姊妹', JP: '祝伝道師、阿部姉妹'} },
+                    { id: 5, name: {TC: '靜岡基督教生命堂', JP: '静岡キリスト教生命堂'}, area: {TC: '中部', JP: '中部'}, addr: '〒418-0031 靜岡縣富士宮市神田川町10-11', staff: {TC: '劉姊妹、尤姊妹、張傳道', JP: '劉姉妹、尤姉妹、張伝道師'} },
+                    { id: 6, name: {TC: '岐阜基督教生命堂', JP: '岐阜キリスト教生命堂'}, area: {TC: '中部', JP: '中部'}, addr: '〒501-0236 岐阜縣瑞穗市本田173-1', staff: {TC: '張傳道、胡實習傳道', JP: '張伝道師、胡インターン'} },
+                    { id: 7, name: {TC: '德島基督教生命堂', JP: '徳島キリスト教生命堂'}, area: {TC: '四國', JP: '四国'}, addr: '〒771-1253 德島縣板野郡藍住町矢上江ノロ 91-15', staff: {TC: '田和/韓助理傳道', JP: '田和/韓伝道助手'} },
+                    { id: 8, name: {TC: '熊本基督教生命堂', JP: '熊本キリスト教生命堂'}, area: {TC: '九州', JP: '九州'}, addr: '〒860-0862 熊本市北區黑髮7丁目123番地5號', staff: {TC: '于傳道', JP: '于伝道師'} },
+                    { id: 9, name: {TC: '熊本國際基督教生命堂', JP: '熊本国際キリスト教生命堂'}, area: {TC: '九州', JP: '九州'}, addr: '〒861-2403 熊本縣阿蘇市西原村布田834-184', staff: {TC: '于傳道', JP: '于傳道師'} },
+                    { id: 10, name: {TC: '北九州基督教生命堂', JP: '北九州キリスト教生命堂'}, area: {TC: '九州', JP: '九州'}, addr: '〒802-0015 福岡縣北九州市小倉北區大田町14-31', staff: {TC: '于傳道、蘇兄弟', JP: '于伝道師、蘇兄弟'} },
+                ],
+                translations: {
+                    TC: {
+                        site_title: '日本華僑基督教團 | 生命堂',
+                        nav: { identity: '認識我們', network: '教會網絡', growth: '深耕成長', media: '生命資訊', contact: '聯絡我們', new_friend: '新朋友', giving: '奉獻感動' },
+                        menu: { history: '宣教足跡', faith: '信仰告白', leadership: '牧長團隊', hq_contact: '聯絡總會', map: '互動地圖', seminary: '華人神學院', sunday_school: '主日學', tools: '屬靈工具', magazine: '生命之道', sermon: '講道影音', testimony: '見證分享', online_bible: '在線讀聖經' },
+                        hero: { welcome: '生命堂 | LIFE CHURCH', title: '生命堂 (OCCJ)', subtitle: '紮根日本，播撒主愛：在基督裏共建屬靈家園。', btn_find: '尋找聚會點', btn_about: '深入了解' },
+                        values: { v1_title: '使命 (Mission)', v1_desc: '傳揚耶穌基督的福音，幫助人們找到回歸上帝之路。', v2_title: '精神 (Spirit)', v2_desc: '秉持聖經真理，聯結在日華語信徒，見證生命的豐盛與榮美。', v3_title: '核心 (Core)', v3_desc: '始終秉持聖經真理，致力於傳揚福音，牧養會眾，培植信徒。' },
+                        history: { title: '宣教足跡', subtitle: 'Journey of Faith', '2002_title': '大阪生命堂創立', '2002_desc': '2002年4月於大阪成立首間「生命堂」，致力於華人牧養。', '2009_title': '教團總會成立', '2009_desc': '2009年7月日本華僑基督教團正式成立，將全日生命堂連結為一。', now_title: '今日傳承', now_desc: '目前在全日本擁有11間生命堂分堂，繼續擴張福音禾場。' },
+                        network: { title: '各地生命堂', desc: '全日本 11 處溫暖的屬靈家園。' },
+                        loc: { label_addr: '地址', label_staff: '牧長同工', btn_contact: '聯繫此分堂' },
+                        sem: { title: '神學教育：禾場佳音大學', desc: '培養具真理知識與國度視野的領袖。', sub: 'Harvest Bible University Japan', f1_title: '學位課程', f1_desc: '全面神學裝備', f2_title: '延伸事工', f2_desc: '信徒領袖栽培', btn_more: '查看招生簡章' },
+                        faith: { p1: '我們相信聖經是神所默示的，是絕對無誤的真理，是信仰與生活的最高準則。', p2: '我們相信聖父、聖子、聖靈三位一體的真神。', p3: '我們相信耶穌基督是神的獨生子，為世人的罪釘死在十字架上，並在第三日復活。' },
+                        leader: { overseer: '總監督', dean: '神學院院長', ishii_bio: '日本華僑基督教團總監督，帶領教團宣教異象二十餘載。', yukari_bio: '禾場佳音大學日本分校院長，致力於神學教育與門徒訓練。' },
+                        giving: { title: '奉獻感動', desc: '支持教團福音事工。', bank_title: '銀行轉帳', bank_name: '三菱UFJ銀行', branch: '都島支店 (153)', account_type: '普通預金: 1234567', account_name: '日本華僑基督教團', online_title: '線上奉獻', online_desc: '信用卡 or PayPal。', btn_online: '前往奉獻頁面' },
+                        footer: { about: '立足日本，連結華人。', contact_title: '聯絡總會', hq_addr: '〒534-0021 大阪市都島區都島本通4-22-33', quick_title: '快速導航' }
+                    },
+                    JP: {
+                        site_title: '日本華僑キリスト教団 | 生命堂',
+                        nav: { identity: '教団紹介', network: 'ネットワーク', growth: '学びと成長', media: 'メディア', contact: 'お問い合わせ', new_friend: '初めての方', giving: '献金のご案内' },
+                        menu: { history: '宣教の歩み', faith: '信仰告白', leadership: '教役者紹介', hq_contact: '本部連絡先', map: '教会マップ', seminary: '神学校', sunday_school: '教会学校', tools: '霊的ツール', magazine: '生命之道', sermon: '説教動画', testimony: '証し', online_bible: 'オンライン聖書' },
+                        hero: { welcome: '生命堂 | LIFE CHURCH', title: '生命堂 (OCCJ)', subtitle: '日本に根ざし、主の愛を蒔く：キリストにおいて霊的家族を共に築く。', btn_find: '教会を探す', btn_about: '詳細を見る' },
+                        values: { v1_title: '使命 (Mission)', v1_desc: 'イエス・キリストの福音を述べ伝え、人々が神のもとに帰る道を見つける手助けをすること。', v2_title: '精神 (Spirit)', v2_desc: '聖書の真理に基づき、在日華僑クリスチャンを繋ぎ、豊かで栄光ある生命の証しを立てます。', v3_title: '核心 (Core)', v3_desc: '聖書の真理を堅持し、福音を述べ伝え、会衆を牧し、信徒を育てることに尽力します。' },
+                        history: { title: '宣教の歩み', subtitle: 'Journey of Faith', '2002_title': '大阪生命堂設立', '2002_desc': '2002年4月に大阪で最初の「生命堂」が設立されました。', '2009_title': '教団総會発足', '2009_desc': '2009年7月、各地の生命堂を統合する「日本華僑キリスト教団」が発足。', now_title: '現在の継承', now_desc: '現在、日本全国に11の生命堂があり、福音が広がり続けています。' },
+                        network: { title: '各地の生命堂', desc: '全国11ヶ所の溫かい霊的な家。' },
+                        loc: { label_addr: '住所', label_staff: '担当者', btn_contact: 'お問い合わせ' },
+                        sem: { title: '神學教育：ハーベスト聖書大學', desc: '日本で真理とビジョンを持つリーダーを育成。', sub: 'Harvest Bible University Japan', f1_title: '學位コース', f1_desc: '総合的神學裝備', f2_title: '延長事工', f2_desc: '信徒リーダー育成', btn_more: '募集要項を見る' },
+                        faith: { p1: '聖書は神の霊感によるものであり、誤りのない真理、信仰と生活の最高規範であることを信じます。', p2: '父、子、聖霊の三位一體の神を信じます。', p3: 'イエス・キリストは神の獨り子であり、私たちの罪のために十字架で死なれ、三日目に復活されたことを信じます。' },
+                        leader: { overseer: '総監督', dean: '神學校學長', ishii_bio: '日本華僑基督教団総監督。20年以上にわたり教団を牽引しています。', yukari_bio: 'ハーベスト聖書大學日本校學長。神學教育と門徒訓練に盡力しています。' },
+                        giving: { title: '献金のご案內', desc: '宣教事工へのご支援をお願いします。', bank_title: '銀行振込', bank_name: '三菱UFJ銀行', branch: '都島支店 (153)', account_type: '普通預金: 1234567', account_name: '日本華僑基督教団', online_title: 'オンライン献金', online_desc: 'カード or PayPal。', btn_online: '献金ページへ' },
+                        footer: { about: '日本に根ざし、華僑を繋ぐ。', contact_title: '本部事務局', hq_addr: '〒534-0021 大阪市都島區都島本通4-22-33', quick_title: 'メニュー' }
+                    }
+                },
+                init() {
+                    this.selectedLoc = this.locations[0];
+                },
+                t(path) {
+                    return path.split('.').reduce((obj, key) => obj[key], this.translations[this.lang]);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
